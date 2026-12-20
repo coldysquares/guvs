@@ -34,7 +34,7 @@
         <h2>Generate</h2>
         <div class="meta">
           <span class="pill" id="caseId">seed: loading</span>
-          <span class="pill" id="domains">live Wikipedia corpus</span>
+          <span class="pill" id="domains">live Wikipedia concepts</span>
           <span class="pill" id="generatedAt">not saved yet</span>
         </div>
         <div id="output" class="loading" aria-live="polite">drawing fresh concepts…</div>
@@ -83,7 +83,7 @@
           <label>Export format<select id="exportFormat"><option value="json">JSON</option><option value="csv">CSV</option><option value="markdown">Markdown</option></select></label>
         </div>
         <div class="controls"><button id="exportData">download export</button><button id="copyMarkdown">copy markdown log</button><button id="importButton">import JSON</button><input class="hidden" type="file" id="importFile" accept="application/json,.json" /></div>
-        <p class="mini">Saved locally in this browser via localStorage. Reagent terms are drawn live from Wikipedia, not from a fixed word bank.</p>
+        <p class="mini">Saved locally in this browser via localStorage. Reagent terms are drawn live from Wikipedia concept pages (ideas, processes, materials), skipping people, places, companies and works, and read together as one invented phrase.</p>
         <div class="case-list" id="caseList"></div>
       </div>
     </details>

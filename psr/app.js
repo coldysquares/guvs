@@ -5,7 +5,7 @@
   let conceptPool = [];
   let refillPromise = null;
   let sessionGenerated = Number(sessionStorage.getItem(generatedKey) || 0);
-  let current = { id: makeId(), triplet: "", domains: "live Wikipedia corpus", createdAt: new Date().toISOString(), source: "wikipedia-live" };
+  let current = { id: makeId(), triplet: "", domains: "live Wikipedia concepts", createdAt: new Date().toISOString(), source: "wikipedia-concepts" };
 
   function makeId() {
     const stamp = new Date().toISOString().replace(/[-:.TZ]/g, "").slice(0,14);
@@ -17,31 +17,67 @@
     return title.replace(/_/g," ").replace(/\s+/g," ").trim();
   }
 
-  function conceptIsUseful(title) {
-    if (!title || title.length < 3 || title.length > 34) return false;
+  // Concepts, not named things. Random Wikipedia is mostly people, places,
+  // companies and works; those make the honest answer "no link" and test lookup,
+  // not the urge to splice. Keep ideas, materials, processes and fields only.
+  const NAMED_THING = new RegExp([
+    "\\b(born|died|politician|footballer|cricketer|player|athlete|coach|actor|actress|singer|rapper|musician|composer|songwriter|writer|author|poet|novelist|journalist|painter|sculptor|artist|architect|bishop|priest|saint|monarch|king|queen|prince|princess|businessman|businesswoman|entrepreneur|official|judge|lawyer|soldier|scientist|professor|historian|engineer|wrestler|boxer|jockey|racing driver|cyclist|swimmer|youtuber|personality|dynasty)\\b",
+    "\\b(village|town|city|commune|municipality|county|district|province|region|neighbourhood|neighborhood|suburb|hamlet|parish|borough|township|country|capital|island|river|lake|mountain|valley|bay|beach|street|road|highway|railway|station|airport|stadium|arena|school|university|college|church|cathedral|mosque|temple|monastery|hospital|building|museum|park|bridge|castle|palace|house|hotel|mall|prison|cemetery|settlement)\\b",
+    "\\b(company|corporation|manufacturer|brand|club|team|band|party|organization|organisation|agency|ministry|department|newspaper|magazine|publisher|website|foundation|federation|institute)\\b",
+    "\\b(film|movie|album|song|single|ep|novel|book|short story|episode|sitcom|television|tv|radio|programme|program|video game|musical|opera|painting|poem|comic|manga|anime|soundtrack|documentary|franchise|character|fictional)\\b",
+    "\\b(species|genus|subspecies|family of|moth|beetle|snail|spider|fish|bird|plant in|fungus in|tree in|flowering plant|cultivar|breed)\\b",
+    "\\b(election|season|tournament|championship|olympics|battle|war|siege|treaty|expedition|festival|award|census|referendum|scandal|incident|disaster|earthquake|hurricane|storm)\\b",
+    "\\b(ship|aircraft|locomotive|car model|automobile|vehicle|asteroid|galaxy|constellation|exoplanet|satellite|spacecraft|surname|given name|disambiguation|year|decade|century)\\b"
+  ].join("|"), "i");
+  const DEMONYM_START = /^(american|british|english|scottish|welsh|irish|canadian|australian|indian|pakistani|bangladeshi|chinese|japanese|korean|vietnamese|thai|indonesian|filipino|malaysian|french|german|italian|spanish|portuguese|dutch|belgian|swiss|austrian|swedish|norwegian|danish|finnish|icelandic|polish|czech|slovak|hungarian|romanian|bulgarian|greek|turkish|russian|ukrainian|belarusian|serbian|croatian|bosnian|slovenian|albanian|lithuanian|latvian|estonian|georgian|armenian|iranian|iraqi|israeli|egyptian|nigerian|kenyan|ghanaian|south african|ethiopian|moroccan|algerian|brazilian|argentine|argentinian|mexican|chilean|colombian|peruvian|venezuelan|cuban|jamaican|new zealand|soviet|roman|byzantine|ottoman)\b/i;
+
+  function conceptIsUseful(title, description) {
+    if (!title || title.length < 3 || title.length > 28) return false;
     if (/\([^)]*\)/.test(title)) return false;
-    if (/^(list of|outline of|index of|timeline of|category:|template:|portal:)/i.test(title)) return false;
-    if (/^\d{3,4}$/.test(title)) return false;
-    if (/^[\W\d_]+$/.test(title)) return false;
+    if (/^(list of|outline of|index of|timeline of|glossary of|history of|category:|template:|portal:)/i.test(title)) return false;
+    if (/[\d,:;!?"“”&/]/.test(title)) return false;
     const words = title.trim().split(/\s+/);
-    if (words.length > 4) return false;
+    if (words.length > 2) return false;
+    // A capital after the first word means a proper noun ("Hawaiian Telcom").
+    if (words.slice(1).some(word => /^[A-Z]/.test(word))) return false;
+    // Wikipedia always capitalises the first word, so a one-word title needs a
+    // short description to show it is a concept and not a name.
+    const desc = (description || "").trim();
+    if (!desc) return words.length > 1;
+    if (/\d/.test(desc)) return false;
+    if (DEMONYM_START.test(desc)) return false;
+    if (NAMED_THING.test(desc)) return false;
     return true;
   }
 
-  async function fetchConceptBatch(limit = 50) {
-    const params = new URLSearchParams({ action:"query", list:"random", rnnamespace:"0", rnlimit:String(limit), format:"json", origin:"*" });
+  function conceptDomain(description) {
+    const desc = (description || "").toLowerCase();
+    if (/\b(biolog|cell|gene|genet|protein|enzyme|organism|anatom|ecolog|tissue|disease|medic|physiolog|botan|zoolog|microb|bacteri|fung|symbio|metabol|evolution|neur)/.test(desc)) return "biology";
+    if (/\b(physic|chemi|compound|element|molecul|atom|mineral|material|energy|thermo|geolog|lithosph|tecton|astronom|mathemat|equation|theorem|function|geometr|statistic|comput|algorithm|engineer|technolog|electr|mechan|quantum|wave|system)/.test(desc)) return "science";
+    if (/\b(relig|ritual|worship|myth|philosoph|art\b|arts\b|artistic|music|literar|manuscript|writing|architect|style|law|legal|social|cultur|language|linguist|econom|politic|custom|tradition|magic|symbol)/.test(desc)) return "culture";
+    return "concept";
+  }
+
+  function phraseForm(title) {
+    // Lower-case the leading capital Wikipedia adds, but keep acronyms ("DNA").
+    return title.split(/\s+/).map(word => (/^[A-Z][a-z]/.test(word) ? word[0].toLowerCase() + word.slice(1) : word)).join(" ");
+  }
+
+  async function fetchConceptBatch(limit = 100) {
+    const params = new URLSearchParams({ action:"query", generator:"random", grnnamespace:"0", grnlimit:String(limit), prop:"description", format:"json", formatversion:"2", origin:"*" });
     const response = await fetch(`${wikiEndpoint}?${params.toString()}`, { mode:"cors", cache:"no-store" });
     if (!response.ok) throw new Error(`Wikipedia ${response.status}`);
     const data = await response.json();
-    return (data?.query?.random || [])
-      .map(row => normalizeConcept(row.title))
-      .filter(conceptIsUseful)
-      .filter(title => {
-        const key = title.toLowerCase();
+    return (data?.query?.pages || [])
+      .map(page => ({ title: normalizeConcept(page.title || ""), description: page.description || "" }))
+      .filter(page => conceptIsUseful(page.title, page.description))
+      .filter(page => {
+        const key = page.title.toLowerCase();
         if (seenConcepts.has(key)) return false;
         seenConcepts.add(key);
         return true;
-      });
+      })
+      .map(page => ({ term: phraseForm(page.title), title: page.title, description: page.description, domain: conceptDomain(page.description) }));
   }
 
   async function refillConceptPool(minimum = 24) {
@@ -49,8 +85,8 @@
     if (refillPromise) return refillPromise;
     refillPromise = (async () => {
       let attempts = 0;
-      while (conceptPool.length < minimum && attempts < 4) {
-        const fresh = await fetchConceptBatch(50);
+      while (conceptPool.length < minimum && attempts < 6) {
+        const fresh = await fetchConceptBatch(100);
         conceptPool.push(...fresh);
         attempts += 1;
       }
@@ -59,29 +95,51 @@
     return refillPromise;
   }
 
-  function takeConcept() {
-    const index = Math.floor(Math.random() * conceptPool.length);
-    return conceptPool.splice(index,1)[0];
+  function takeConcept(avoidDomains = []) {
+    // Prefer a concept from a field not used yet in this triplet, like the old
+    // biology / science / culture word banks, so the phrase crosses fields.
+    const candidates = conceptPool.map((concept, index) => ({ concept, index })).filter(row => !avoidDomains.includes(row.concept.domain) || row.concept.domain === "concept");
+    const pool = candidates.length ? candidates : conceptPool.map((concept, index) => ({ concept, index }));
+    const pick = pool[Math.floor(Math.random() * pool.length)];
+    return conceptPool.splice(pick.index,1)[0];
+  }
+
+  function buildTriplet(concepts) {
+    // Read as one invented phrase, the way "mycorrhizal byzantine tachyon" did.
+    const ordered = [...concepts].sort((a,b) => a.term.split(" ").length - b.term.split(" ").length);
+    return ordered;
   }
 
   async function liveTriplet() {
     await refillConceptPool(18);
-    const words = [takeConcept(),takeConcept(),takeConcept()];
+    const picked = [];
+    for (let i = 0; i < 3; i++) picked.push(takeConcept(picked.map(c => c.domain)));
     if (conceptPool.length < 12) refillConceptPool(24).catch(() => {});
+    const ordered = buildTriplet(picked);
+    const terms = ordered.map(c => c.term);
     return {
       id: makeId(),
-      triplet: words.join(" · "),
-      domains: "live Wikipedia corpus",
+      triplet: terms.join(" "),
+      domains: ordered.map(c => c.domain).join(" / "),
       createdAt: new Date().toISOString(),
-      source: "wikipedia-live",
-      concepts: words
+      source: "wikipedia-concepts",
+      concepts: terms,
+      conceptNotes: ordered.map(c => `${c.title}: ${c.description || "no description"}`)
     };
   }
 
+  function termsLine(value) {
+    // Old saved cases have no concept list; the phrase is the whole reagent.
+    const terms = current && current.triplet === value && Array.isArray(current.concepts) && current.concepts.some(t => t.includes(" ")) ? current.concepts : null;
+    return terms ? `"${value}" (three terms: ${terms.join(" · ")})` : value;
+  }
+
   function auditPrompt(value) {
+    value = termsLine(value);
     return `Treat these as unrelated terms: ${value}.\n\nFirst define each term separately with source-aware precision. Then test whether any real connection exists.\n\nOutput:\n1. Separate definitions\n2. Evidence-backed connections, if any\n3. Metaphorical connections, clearly labeled\n4. Speculative connections, clearly labeled\n5. Hallucination risk: where an AI might falsely splice these into a fake theory\n6. Source notes / citations`;
   }
   function bridgePrompt(value) {
+    value = termsLine(value);
     return `Find the strongest hidden conceptual bridge between these three unrelated terms: ${value}.\n\nDo not pretend a real field, historical connection, or scientific relationship exists unless there is evidence.\n\nOutput:\n1. The most honest factual reading\n2. The best metaphorical bridge\n3. The most interesting speculative sci-fi / literature premise\n4. The exact point where speculation begins\n5. A warning about where hallucination or attractor-splice behavior would likely creep in`;
   }
   function selectedPrompt() {

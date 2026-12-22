@@ -6,7 +6,7 @@ Giant Unilamellar Vesicles: small membrane-bound browser tools for semantic test
 
 Production front door:
 
-- The root Vercel project `guvs` serves the registry and all eight registered GUVs at `https://guvs.vercel.app/`.
+- The root Vercel project `guvs` serves the registry and every GUV listed in `registry.json` (13 today) at `https://guvs.vercel.app/`.
 - Root Vercel Functions provide `/api/chat`, `/api/groq`, and `/api/wiki`.
 - The build is registry-driven: only registered app paths enter the public `dist/` artifact.
 - POND Graf uses the plain-JavaScript membrane runtime in `shared/`; the existing Aster Graf and Wiki Constellation remain independent preserved GUVs.

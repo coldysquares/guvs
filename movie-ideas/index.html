@@ -1,0 +1,44 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover" />
+  <meta name="theme-color" content="#8c1c13" />
+  <title>Movie Ideas</title>
+  <link rel="stylesheet" href="./style.css" />
+</head>
+<body>
+  <main>
+    <a class="home" href="../">All GUVs</a>
+    <h1>Movie Ideas</h1>
+
+    <fieldset id="kinds">
+      <legend class="hidden">What to ask for</legend>
+      <label><input type="radio" name="kind" value="movie" checked /><span>movie</span></label>
+      <label><input type="radio" name="kind" value="show" /><span>show</span></label>
+      <label><input type="radio" name="kind" value="book" /><span>book</span></label>
+      <label><input type="radio" name="kind" value="plot" /><span>just a plot</span></label>
+    </fieldset>
+
+    <div class="credits" aria-live="polite">
+      <button id="who" class="drawing"><span class="role">who</span><span class="pick"><b class="name">drawing</b><span class="note"></span></span></button>
+      <button id="where" class="drawing"><span class="role">where</span><span class="pick"><b class="name">drawing</b><span class="note"></span></span></button>
+      <button id="what" class="drawing"><span class="role">what</span><span class="pick"><b class="name">drawing</b><span class="note"></span></span></button>
+    </div>
+    <p class="hint">Tap one to swap just that one.</p>
+
+    <a id="send" class="send" target="_blank" rel="noopener" aria-disabled="true">Open in AI Mode</a>
+    <div class="more">
+      <button id="draw">Draw again</button>
+      <button id="copy" disabled>Copy prompt</button>
+    </div>
+    <p id="status" role="status"></p>
+
+    <details id="details">
+      <summary>See the prompt</summary>
+      <p id="prompt"></p>
+    </details>
+  </main>
+  <script type="module" src="./app.js"></script>
+</body>
+</html>

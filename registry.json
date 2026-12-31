@@ -54,6 +54,18 @@
     "description": "Generate unrelated concept triplets; test, score, and archive how an AI connects them."
   },
   {
+    "title": "Movie Ideas",
+    "fullName": "Movie, show, book and plot starter",
+    "slug": "movie-ideas",
+    "type": [
+      "GUV",
+      "generator"
+    ],
+    "status": "working",
+    "path": "movie-ideas/",
+    "description": "Draw a who, a where and a what, swap any of them, then open the prompt in AI Mode."
+  },
+  {
     "title": "AWD",
     "fullName": "AI Waste Deleter",
     "slug": "awd",

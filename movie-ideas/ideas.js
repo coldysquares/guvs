@@ -24,7 +24,7 @@ export const SOURCES = {
     "Buildings and structures by type",
     "Building types"
   ],
-  // Half trouble and objects, half strange ideas, so a plot can start from either.
+  // Trouble, dumb objects, food and strange ideas, so a plot can start from any of them.
   what: [
     "Parties",
     "Confidence tricks",
@@ -37,6 +37,9 @@ export const SOURCES = {
     "Interpersonal conflict",
     "Etiquette",
     "Circus skills",
+    "Sandwiches",
+    "Cuts of pork",
+    "Condiments",
     "Nostalgia",
     "Parapsychology",
     "Silence",
@@ -85,7 +88,9 @@ export function isUsable(page, slot) {
   // A capital after the first word means a proper name.
   if (words.slice(1).some((word) => /^[A-Z]/.test(word))) return false;
   if (/\d/.test(description) || /\b(in|of|from) (?!the\b)[A-Z]/.test(description)) return false;
-  if (NOT_A_THING.test(description) || FROM_SOMEWHERE.test(description)) return false;
+  if (NOT_A_THING.test(description)) return false;
+  // Foreign jobs and buildings are mostly names nobody can picture. A foreign What is often funny.
+  if (slot !== "what" && FROM_SOMEWHERE.test(description)) return false;
   if (LEAVE_OUT.test(`${name} ${description}`) || DRY.test(name)) return false;
   if (slot === "who" && NOT_A_PERSON.test(name)) return false;
   return true;

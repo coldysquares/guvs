@@ -28,7 +28,7 @@ The unified check requires:
 
 - `/` serves the GUVs title.
 - `registry.json` contains all eight GUVs and excludes Substrate 001.
-- `/psr/`, `/awd/`, `/router/`, `/aster-graf/`, `/fungi-cell-map/`, `/wiki-constellation/`, `/pond-graf/`, `/pond-graf/wiki/`, and `/saperli-popette/` serve the correct applications.
+- `/psr/`, `/movie-ideas/`, `/awd/`, `/router/`, `/aster-graf/`, `/fungi-cell-map/`, `/wiki-constellation/`, `/pond-graf/`, `/pond-graf/wiki/`, and `/saperli-popette/` serve the correct applications.
 - `/api/chat`, `/api/groq`, and `/api/wiki` return API-style statuses on incomplete or unsupported requests, not static HTML or `404`.
 - `/api/wiki?q=Paul%20Thomas%20Anderson` returns a resolved origin article and a linked-page array.
 - The existing Aster Graf and Wiki Constellation routes still serve their V2 interfaces.

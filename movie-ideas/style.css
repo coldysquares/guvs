@@ -1,0 +1,47 @@
+/* A 1970s title card: one flat colour, Futura, and credits that meet in a gutter. */
+:root { --card:#8c1c13; --deep:#6d130c; --letters:#ffd77a; --pale:#fff1d0; --rule:#b8483a; }
+* { box-sizing:border-box; }
+body {
+  margin:0; min-height:100vh; min-height:100dvh; background:var(--card); color:var(--pale);
+  font:400 16px/1.4 Futura,Jost,"Century Gothic","Trebuchet MS",sans-serif;
+  padding:max(16px,env(safe-area-inset-top)) 20px calc(28px + env(safe-area-inset-bottom));
+}
+main { width:min(620px,100%); margin:0 auto; }
+.home { display:inline-flex; align-items:center; min-height:44px; color:var(--pale); font-size:14px; }
+h1 { margin:4px 0 16px; color:var(--letters); font-size:clamp(38px,11vw,68px); font-weight:700; line-height:1; letter-spacing:-.02em; }
+
+fieldset { display:flex; gap:4px 20px; flex-wrap:wrap; margin:0; padding:0; border:0; }
+fieldset label { position:relative; cursor:pointer; }
+fieldset input { position:absolute; opacity:0; inset:0; margin:0; }
+fieldset span { display:flex; align-items:center; min-height:44px; text-underline-offset:7px; }
+fieldset input:checked + span { color:var(--letters); font-weight:700; text-decoration:underline 3px; }
+
+button { font:inherit; color:inherit; background:none; border:0; cursor:pointer; }
+.credits { margin:12px 0 0; }
+.credits button {
+  display:grid; grid-template-columns:56px 1fr; gap:14px; align-items:baseline;
+  width:100%; min-height:92px; padding:12px 0; text-align:left;
+}
+.role { text-align:right; font-size:15px; }
+.pick { display:grid; gap:3px; min-width:0; }
+.name { color:var(--letters); font-size:clamp(25px,7.4vw,40px); font-weight:700; line-height:1.08; overflow-wrap:anywhere; }
+.note { font-size:14px; line-height:1.35; }
+.drawing .pick { opacity:.45; }
+.hint { margin:4px 0 20px 70px; font-size:14px; }
+
+.send {
+  display:grid; place-items:center; min-height:60px; padding:12px; border-radius:6px;
+  background:var(--letters); color:var(--deep); font-size:20px; font-weight:700; text-decoration:none;
+}
+.send[aria-disabled="true"] { opacity:.5; }
+.more { display:grid; grid-template-columns:1fr 1fr; gap:10px; margin-top:10px; }
+.more button { min-height:50px; border:2px solid var(--rule); border-radius:6px; }
+.more button:disabled { opacity:.5; cursor:default; }
+#status { min-height:22px; margin:10px 0; color:var(--letters); }
+
+summary { display:inline-flex; align-items:center; min-height:44px; cursor:pointer; text-decoration:underline; text-underline-offset:4px; }
+summary::-webkit-details-marker { display:none; }
+#prompt { margin:4px 0 0; padding:14px; border-radius:6px; background:var(--deep); white-space:pre-wrap; overflow-wrap:anywhere; font-size:15px; }
+.hidden { position:absolute; width:1px; height:1px; overflow:hidden; clip-path:inset(50%); }
+:is(a,button,summary):focus-visible, fieldset input:focus-visible + span { outline:3px solid var(--letters); outline-offset:3px; }
+.send:focus-visible { outline-color:var(--pale); }

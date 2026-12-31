@@ -76,6 +76,7 @@ async function checkRegistry() {
     const expected = [
       "POND Graf",
       "PSR",
+      "Movie Ideas",
       "AWD",
       "Zero-Waste Router",
       "Aster Graf",
@@ -107,6 +108,7 @@ await checkApiRoute("Standalone Saperli /api/chat exists", target(saperliBase, "
 
 if (expectUnified) {
   await checkTitle("Unified PSR route serves PSR", target(guvsBase, "psr/"), "PSR — Post-Slop Reagent");
+  await checkTitle("Unified Movie Ideas route serves Movie Ideas", target(guvsBase, "movie-ideas/"), "Movie Ideas");
   await checkTitle("Unified AWD route serves AWD", target(guvsBase, "awd/"), "AWD — AI Waste Deleter");
   await checkTitle("Unified Router route serves Router", target(guvsBase, "router/"), "Zero-Waste Router");
   await checkTitle("Unified Aster route preserves Aster V2", target(guvsBase, "aster-graf/"), "Aster Graf — Skywalker Family");

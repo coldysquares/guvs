@@ -164,7 +164,7 @@
 </nav>
 
 <h1>AWD — AI Waste Deleter</h1>
-<div class="sub">One sentence in. One paragraph out. No threads. No drift.</div>
+<div class="sub">One sentence in. One paragraph or short list out. No threads. No drift.</div>
 
 <label for="task">The task — one sentence, max 280 chars</label>
 <textarea id="task" rows="3" maxlength="280" placeholder="e.g. Give me the coffee-shop version of this baby-name-generator pattern."></textarea>
@@ -191,7 +191,7 @@
   <div class="rules-body">
     • Input capped at 280 characters by the textarea itself.<br>
     • Output capped at 300 tokens by the API call (~200 words). Model cannot exceed it.<br>
-    • System prompt forces one paragraph, no lists, no headers.<br>
+    • System prompt forces one paragraph and no headers. Pick List to get a numbered list of up to 5 items instead.<br>
     • One-shot per call. No conversation history is ever sent. Each Send is a fresh transaction.<br>
     • Pressing Send clears the prior output. No editing, no continuation, no “while you’re at it.”<br>
     • If the answer is bad, refine the one-sentence task and resend.
@@ -213,13 +213,13 @@
     "Answer the actual question asked — do not invent a broader task, do not add " +
     "adjacent context, do not produce artifacts the user did not request. " +
     "If the question is a reaction, not a request, acknowledge briefly and stop. " +
-    "No markdown. No tables. No code blocks unless the user explicitly asks for code.";
+    "No markdown formatting. No tables. No code blocks unless the user explicitly asks for code.";
 
   const SHAPES = {
     quick:   "Respond in one short paragraph. No headers, no bullet lists. Stop at the end of the paragraph.",
     decide:  "Pick one. State the choice in the first sentence, the reason in the second sentence, then stop. Do not list alternatives unless asked.",
     explain: "Explain plainly in one paragraph. Define terms only if necessary. No headers, no lists. Stop at the end of the paragraph.",
-    list:    "Answer as a plain numbered list, maximum 5 items, one line each. No intro line, no outro line, no headers."
+    list:    "Always answer as a plain numbered list (1. 2. 3.), maximum 5 items, each on its own line. No intro line, no outro line, no headers."
   };
 
   let activeShape = "quick";

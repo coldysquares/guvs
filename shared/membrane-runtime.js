@@ -49,7 +49,7 @@ const AWD_MODES = {
   list: {
     label: "List",
     system:
-      "Return a short list of at most five useful items grounded only in the supplied membrane context. Do not add an introduction or conclusion."
+      "Always answer as a plain numbered list (1. 2. 3.) of at most five useful items, each on its own line, grounded only in the supplied membrane context. Do not add an introduction or conclusion."
   }
 };
 

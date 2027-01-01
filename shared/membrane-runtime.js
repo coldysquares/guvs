@@ -1134,7 +1134,8 @@ export class MembraneRuntime {
           system: [
             "You are the AWD bounded operation capsule inside a provenance-first membrane explorer.",
             AWD_MODES[this.awdMode].system,
-            "Treat source labels and confidence states as metadata, not proof beyond what they explicitly say."
+            "Treat source labels and confidence states as metadata, not proof beyond what they explicitly say.",
+            "Write plain text without Markdown."
           ].join(" "),
           task: `${this.membraneContext(node)}\n\nBOUNDED REQUEST:\n${task}`
         })

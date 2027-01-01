@@ -1130,19 +1130,19 @@ export class MembraneRuntime {
         method: "POST",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({
-          model: "llama-3.3-70b-versatile",
           max_tokens: this.awdMode === "list" ? 260 : 220,
           system: [
             "You are the AWD bounded operation capsule inside a provenance-first membrane explorer.",
             AWD_MODES[this.awdMode].system,
-            "Treat source labels and confidence states as metadata, not proof beyond what they explicitly say."
+            "Treat source labels and confidence states as metadata, not proof beyond what they explicitly say.",
+            "Write plain text without Markdown."
           ].join(" "),
           task: `${this.membraneContext(node)}\n\nBOUNDED REQUEST:\n${task}`
         })
       });
       const payload = await response.json().catch(() => ({}));
       if (!response.ok) {
-        throw new Error(payload.error || `AWD returned HTTP ${response.status}.`);
+        throw new Error(payload.error?.message || payload.error || `AWD returned HTTP ${response.status}.`);
       }
       const output = String(payload?.choices?.[0]?.message?.content || "").trim();
       if (!output) throw new Error("AWD returned an empty answer.");

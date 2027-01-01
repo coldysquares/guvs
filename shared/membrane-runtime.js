@@ -1130,7 +1130,6 @@ export class MembraneRuntime {
         method: "POST",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({
-          model: "llama-3.3-70b-versatile",
           max_tokens: this.awdMode === "list" ? 260 : 220,
           system: [
             "You are the AWD bounded operation capsule inside a provenance-first membrane explorer.",
@@ -1142,7 +1141,7 @@ export class MembraneRuntime {
       });
       const payload = await response.json().catch(() => ({}));
       if (!response.ok) {
-        throw new Error(payload.error || `AWD returned HTTP ${response.status}.`);
+        throw new Error(payload.error?.message || payload.error || `AWD returned HTTP ${response.status}.`);
       }
       const output = String(payload?.choices?.[0]?.message?.content || "").trim();
       if (!output) throw new Error("AWD returned an empty answer.");

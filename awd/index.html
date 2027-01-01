@@ -208,7 +208,6 @@
 
   const MAX_INPUT  = 280;
   const MAX_TOKENS = 300;
-  const MODEL      = "llama-3.3-70b-versatile";
 
   const BASE_PROMPT =
     "Answer the actual question asked — do not invent a broader task, do not add " +
@@ -286,7 +285,6 @@
           "Content-Type": "application/json",
         },
         body: JSON.stringify({
-          model: MODEL,
           max_tokens: MAX_TOKENS,
           system: systemPrompt(),
           task: userTask,

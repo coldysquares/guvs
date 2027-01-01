@@ -117,7 +117,8 @@ function advance(){
  if(s.creative>=8){s.meaning+=3}
  s.turn++;
  s.q++;
- if(s.q>3){s.q=0;s.year++}
+ if(s.q===2)s.year++; // the third quarter starts in March
+ if(s.q>3)s.q=0;
  if(s.turn<20)eventRoll();
  clampAll();
  if(s.cash<-5000 || s.energy<=5)s.ending="collapse";
